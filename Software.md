@@ -1,8 +1,8 @@
 ## Felhasznált külső könyvtárak
-[picamera](https://picamera.readthedocs.io/en/release-1.13/index.html)
-[RPLCD](https://rplcd.readthedocs.io/en/stable/index.html)
-[gpiozero.Button](https://gpiozero.readthedocs.io/en/stable/api_input.html#button)
-[rpi_ws281x](https://github.com/rpi-ws281x/rpi-ws281x-python)
+[picamera](https://picamera.readthedocs.io/en/release-1.13/index.html)  
+[RPLCD](https://rplcd.readthedocs.io/en/stable/index.html)  
+[gpiozero.Button](https://gpiozero.readthedocs.io/en/stable/api_input.html#button)  
+[rpi_ws281x](https://github.com/rpi-ws281x/rpi-ws281x-python)  
 <sup>A többi könyvtár vagy nagyon alap vagy a fentebb felsorolt könyvtárak függőségei.</sup>
 ## Képelemzés
 ### Könyvtár használat ismertetés
