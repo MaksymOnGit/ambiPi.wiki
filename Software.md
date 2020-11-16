@@ -1,3 +1,4 @@
+
 ## Felhasznált külső könyvtárak
 [picamera](https://picamera.readthedocs.io/en/release-1.13/index.html)  
 [RPLCD](https://rplcd.readthedocs.io/en/stable/index.html)  
@@ -44,7 +45,7 @@ A fentebb leírtakat felhasználva készítettem egy `LCDMenu` osztályt. Ami eg
 A menü inicializálása lcd és a négy gomb objektumával történik.
 
     menu = LCDMenu(lcd, up, down, left, right)
-Menü elemet pedig az `LCDMenu` osztály `addItem` metódusával tudunk hozzáadni. Megadva a menü azonosítóját(`key`), megnevezését(`name`) és opcionálisan választható értékek tuple-t (`values`) és a callback funkciót (`onCHange`)
+Menü elemet pedig az `LCDMenu` osztály `addItem` metódusával tudunk hozzáadni. Megadva a menü azonosítóját(`key`), megnevezését(`name`) és opcionálisan választható értékek tuple-t (`values`) és a callback funkciót (`onChange`)
 Ha a `values` nélkül veszünk fel új menü pontot, akkor automatikusan egy szám lesz az érték amit a gombok segítségével eggyel tudunk növelni vagy csökkenteni.
 
     menu.addItem("opt1", "Option 1",  onChange=onOpt1Changed)
@@ -54,3 +55,15 @@ A másik amikor a `values`-nak valamilyen listát, ranget vagy tuple-t adunk. Il
 A fentieken kívül van lehetőség egy adott beállított értékkel létrehozni egy menüt elemet. Ez az értéket az `initValue` paraméterbe tudjuk átadni.
 
     menu.addItem("brght", "Brightness", range(0,255), onChange=changeBrightness, initValue=100)
+Az `onChange` paraméterbe két féle értéket tudunk átadni. Sima funkció hivatkozást és egy tuple-t aminek az első értéke funkció hivatkozás a második értéke pedig egy értékeket tartalmazó tuple. Az első esetben a callback funkció csak a változás eredményével lesz meghívva. 
+
+    def myCallbackFnc(val):
+	    print(val)
+	...
+	menu.addItem("item1", "Item 1", range(0,256), onChange=myCallbackFnc, initValue=someVal)
+A második eseten a változás eredményén kívül (Ami mindig az első paraméter) a tuple-ben átadott változókat is berakja paraméternek.
+
+    def myCallbackFnc(val, param1, param2):
+	    print(f'value:{val} params:{param1},{param2}')
+	...
+	menu.addItem("item1", "Item 1", range(0,256), onChange=(myCallbackFnc, (callbackParam1, callbackParam2)), initValue=someVal)
