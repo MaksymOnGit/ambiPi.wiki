@@ -1,9 +1,11 @@
 
+
 ## Felhasznált külső könyvtárak
 [picamera](https://picamera.readthedocs.io/en/release-1.13/index.html)  
 [RPLCD](https://rplcd.readthedocs.io/en/stable/index.html)  
 [gpiozero.Button](https://gpiozero.readthedocs.io/en/stable/api_input.html#button)  
 [rpi_ws281x](https://github.com/rpi-ws281x/rpi-ws281x-python)  
+[PyAccessPoint](https://github.com/Goblenus/pyaccesspoint)
 <sup>A többi könyvtár vagy nagyon alap vagy a fentebb felsorolt könyvtárak függőségei.</sup>
 ## Képelemzés
 ### Könyvtár használat ismertetés
@@ -29,6 +31,10 @@ Itt figyelni kell arra, hogy a metódusban futtatott kód minél gyorsabban legy
 ### Szükséges színek kigyűjtése
 Jelenleg a leggyorsabb megoldásnak a következő bizonyult:
 A bejövő 1920x1080 `INPUT_RES` felbontású képből egy ugyanilyen arányú (16:9), de sokkal kisebb képet kérünk. A jelenlegi esetben ez 64x48 `PROC_RES` felbontású. Ezzel azt érjük el, hogy az `analyze` metódusban már csak egy 64x48x3 mátrixot kapunk és nem kell processzorral átlag színeket számolni sok képkockából hanem helyettünk ezt a beépített grafikus chip sokkal gyorsabban elvégzi.
+### Gamma korrekció
+Ez egy opcionálisan ki be kapcsolható lehetőség. A jelenség azzal kapcsolatos, hogy hogyan dolgozza fel a szemünk a led szalag által kibocsátott fényt. Részletesen nem szeretnék belemenni, [ezen](https://cdn-learn.adafruit.com/downloads/pdf/led-tricks-gamma-correction.pdf) a linken lehet többet olvasni a jelenségről. Technikai megvalósítása abból ál, hogy van egy 255 elemű tömb amiben előre meghatározott értékek vannak (gamma tábla). Így ha a számított értéket indexként adunk meg a tömbnek egy előre maghatározott (korrigált) értéket kapunk vissza.
+### Szín korrekció
+A három szín összetevőhöz (RGB), állíthatunk egy erősségiértéket. Ezzel korrigálható ha valamelyik színt erősebben jelenít meg a led szalag mint azt kellene. Technikai megvalósítása nagyon egyszerű a szín az egyes színek számításkor 0-tól 1-ig terjedő értékekkel kerül beszorzásra.
 ## Interfész és menü
 ### Kijelző
 A kijelző irányítása az `RPLCD.gpio`-ból a `CharLCD` osztállyal történik. Semmi speciális tennivaló nincs. Az osztályt inicializálni kell a kijelző tulajdonságaival és bekötési adatokkal. Ebben az esetben ez egy 16 oszlopos 2 soros kijelző és a hardware sémának megfelelő GPIO kimenetek.
@@ -67,3 +73,15 @@ A második eseten a változás eredményén kívül (Ami mindig az első paramé
 	    print(f'value:{val} params:{param1},{param2}')
 	...
 	menu.addItem("item1", "Item 1", range(0,256), onChange=(myCallbackFnc, (callbackParam1, callbackParam2)), initValue=someVal)
+A sima menü elemen kívül van lehetőség adat megjelenítő menü elem felvételére. A fentebb leírt menü elemtől ez abban különbözik, hogy nem érték kiválasztásra hanem érték megjelenítésre való. `onChange` paraméter helyett `sampleFrom` paramétere van. Ebbe egy tuple-t kell megadni, aminek első eleme egy függvényre mutat, második eleme meg egy szám ami funkció hívásának gyakoriságát jelöli másodpercben.
+
+    menu.addMonitorItem("fps", "Framerate", sampleFrom=(frameProc.getFramerate, 0.5))
+Ez a menü elem fél másodpercenként fogja megjeleníteni a `getFramerate` metódust visszatérési értékét.
+## Webes felület
+### Web komponens
+A fenti menü rendszer segítségével ki/be kapcsolható egy beépített webszerver. A raspberry ilyenkor elindít egy wifi hotspot-ot amire rákapcsolódva elérhető egy weboldal. A weboldal összetevőit a www mappa tartalmazza. A webszerver az `AmbiPiWeb` osztályon keresztül érhető el. Ennek az osztálynak a `startServer` és `stopServer` metódusaival be- és kikapcsolható a wifi hotspot és a webszerver együtt. Ezeken kívül van még egy `addApi` metódusa amivel egy api végpontot köthetünk egy funkcióhíváshoz. Ennek kettő paramétere van, az api végpont címe és a visszatérési értéket adó függvény. A függvény a menü elemekhez hasonlóan lehet paraméter nélküli, ez esetben csak a függvényt kell átadni vagy paraméteres, ilyenkor egy tuple-t kell átadni aminek első eleme a függvény második eleme meg egy paramétereket tartalmazó tuple.
+
+    web.addApi("/api/fpstemp", db.getStatistics)
+    web.addApi("/api/fpstemplive", (liveStatistics, (frameProc,)))
+### Adatok
+Jelen feladatban a megjelenített weboldal egy chartJS diagrammot tartalmaz ami az FPS-t és a CPU hőmérsékletét mutatja. Ez betöltésnél az adatbázisból vett 100 adat alapján rajzolja meg a diagramot majd másodpercenként frissül élő adatokból.
